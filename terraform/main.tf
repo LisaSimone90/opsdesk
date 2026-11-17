@@ -28,7 +28,7 @@ resource "google_artifact_registry_repository" "opsdesk_repo" {
 
 # Cloud Run v2 Service
 resource "google_cloud_run_v2_service" "opsdesk" {
-  name     = "opsdesk-service"
+  name     = "opsdesk-api"
   location = var.region
   ingress  = "INGRESS_TRAFFIC_ALL"
 
@@ -36,8 +36,27 @@ resource "google_cloud_run_v2_service" "opsdesk" {
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/opsdesk-repo/opsdesk-api:${var.image_tag}"
       ports {
-        container_port = 8000
+        container_port = 8080
       }
     }
   }
+
+  # Prevent Terraform from overwriting the container image or revision labels deployed by GitHub Actions
+  lifecycle {
+    ignore_changes = [
+      template[0].containers[0].image,
+      template[0].labels,
+      client,
+      client_version
+    ]
+  }
+}
+
+# Allow Public Unauthenticated Invocations
+resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
+  project  = google_cloud_run_v2_service.opsdesk.project
+  location = google_cloud_run_v2_service.opsdesk.location
+  name     = google_cloud_run_v2_service.opsdesk.name
+  role     = "roles/run.invoker"
+  member   = "allUsers"
 }
