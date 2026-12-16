@@ -33,8 +33,18 @@ resource "google_cloud_run_v2_service" "opsdesk" {
   ingress  = "INGRESS_TRAFFIC_ALL"
 
   template {
+    service_account = google_service_account.opsdesk_runtime.email
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/opsdesk-repo/opsdesk-api:${var.image_tag}"
+      env {
+        name = "OPSDESK_API_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.opsdesk_api_key.secret_id
+            version = "latest"
+          }
+        }
+      }
       ports {
         container_port = 8080
       }
@@ -52,6 +62,8 @@ resource "google_cloud_run_v2_service" "opsdesk" {
   }
 }
 
+
+
 # Allow Public Unauthenticated Invocations
 resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
   project  = google_cloud_run_v2_service.opsdesk.project
@@ -60,3 +72,4 @@ resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
   role     = "roles/run.invoker"
   member   = "allUsers"
 }
+
