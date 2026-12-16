@@ -10,3 +10,5 @@ evidence/raw/
 *.pem
 *.key
 *.log
+
+*.code-workspace
