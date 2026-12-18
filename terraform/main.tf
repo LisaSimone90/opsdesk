@@ -32,10 +32,13 @@ resource "google_cloud_run_v2_service" "opsdesk" {
   location = var.region
   ingress  = "INGRESS_TRAFFIC_ALL"
 
+
+
   template {
     service_account = google_service_account.opsdesk_runtime.email
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/opsdesk-repo/opsdesk-api:${var.image_tag}"
+
       env {
         name = "OPSDESK_API_KEY"
         value_source {
@@ -47,9 +50,16 @@ resource "google_cloud_run_v2_service" "opsdesk" {
       }
       ports {
         container_port = 8080
+
       }
     }
   }
+
+
+  depends_on = [
+    google_secret_manager_secret_iam_member.runtime_secret_access
+  ]
+
 
   # Prevent Terraform from overwriting the container image or revision labels deployed by GitHub Actions
   lifecycle {

@@ -21,3 +21,21 @@ def test_healthz():
 def test_readyz():
     response = client.get("/readyz")
     assert response.status_code == 200
+
+def test_secure_missing_api_key(monkeypatch):
+    monkeypatch.setenv("OPSDESK_API_KEY", "test-secret-key")
+    response = client.get("/secure")
+    assert response.status_code == 401
+
+
+def test_secure_invalid_api_key(monkeypatch):
+    monkeypatch.setenv("OPSDESK_API_KEY", "test-secret-key")
+    response = client.get("/secure", headers={"X-API-Key": "wrong-key"})
+    assert response.status_code == 401
+
+
+def test_secure_valid_api_key(monkeypatch):
+    monkeypatch.setenv("OPSDESK_API_KEY", "test-secret-key")
+    response = client.get("/secure", headers={"X-API-Key": "test-secret-key"})
+    assert response.status_code == 200
+    assert response.json() == {"status": "authorized", "service": "opsdesk-api"}
