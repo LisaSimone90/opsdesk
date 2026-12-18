@@ -19,3 +19,9 @@ resource "google_secret_manager_secret_iam_member" "runtime_secret_access" {
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.opsdesk_runtime.email}"
 }
+
+resource "google_service_account_iam_member" "deployer_act_as_runtime" {
+  service_account_id = google_service_account.opsdesk_runtime.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:gh-actions-deployer@${var.project_id}.iam.gserviceaccount.com"
+}
