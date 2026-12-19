@@ -15,3 +15,15 @@ variable "image_tag" {
   description = "Initial bootstrap image tag; subsequent updates managed by CI/CD"
   default     = "latest"
 }
+
+variable "app_version" {
+  type        = string
+  description = "Application version exposed by /version"
+  default     = "r002"
+}
+
+variable "previous_revision" {
+  type        = string
+  description = "Known-good Cloud Run revision for canary traffic splitting and rollback"
+  default     = "opsdesk-api-00008-lpw"
+}

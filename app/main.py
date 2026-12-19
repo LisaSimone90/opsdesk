@@ -38,3 +38,10 @@ def verify_api_key(x_api_key: str | None = Header(default=None)):
 @app.get("/secure", dependencies=[Depends(verify_api_key)])
 def secure_status():
     return {"status": "authorized", "service": "opsdesk-api"}
+
+@app.get("/version")
+def version():
+    return {
+        "service": "opsdesk-api",
+        "version": os.getenv("APP_VERSION", "dev"),
+    }

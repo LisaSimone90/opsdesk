@@ -35,6 +35,7 @@ resource "google_cloud_run_v2_service" "opsdesk" {
 
 
   template {
+    revision        = "opsdesk-api-${var.app_version}"
     service_account = google_service_account.opsdesk_runtime.email
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/opsdesk-repo/opsdesk-api:${var.image_tag}"
@@ -48,13 +49,22 @@ resource "google_cloud_run_v2_service" "opsdesk" {
           }
         }
       }
+      env {
+        name  = "APP_VERSION"
+        value = var.app_version
+      }
       ports {
         container_port = 8080
 
       }
+
     }
   }
-
+  traffic {
+    type     = "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION"
+    revision = "opsdesk-api-r002"
+    percent  = 100
+  }
 
   depends_on = [
     google_secret_manager_secret_iam_member.runtime_secret_access
@@ -64,14 +74,13 @@ resource "google_cloud_run_v2_service" "opsdesk" {
   # Prevent Terraform from overwriting the container image or revision labels deployed by GitHub Actions
   lifecycle {
     ignore_changes = [
-      template[0].containers[0].image,
+      # template[0].containers[0].image,
       template[0].labels,
       client,
       client_version
     ]
   }
 }
-
 
 
 # Allow Public Unauthenticated Invocations
