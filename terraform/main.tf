@@ -59,10 +59,19 @@ resource "google_cloud_run_v2_service" "opsdesk" {
       }
 
     }
+
+    vpc_access {
+      network_interfaces {
+        network    = google_compute_network.opsdesk_vpc.name
+        subnetwork = google_compute_subnetwork.opsdesk_subnet.name
+      }
+      egress = "PRIVATE_RANGES_ONLY"
+    }
   }
+
   traffic {
     type     = "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION"
-    revision = "opsdesk-api-r002"
+    revision = "opsdesk-api-${var.app_version}"
     percent  = 100
   }
 

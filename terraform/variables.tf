@@ -19,7 +19,7 @@ variable "image_tag" {
 variable "app_version" {
   type        = string
   description = "Application version exposed by /version"
-  default     = "r002"
+  default     = "r004"
 }
 
 variable "previous_revision" {
