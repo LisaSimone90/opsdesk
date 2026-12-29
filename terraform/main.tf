@@ -83,7 +83,8 @@ resource "google_cloud_run_v2_service" "opsdesk" {
   # Prevent Terraform from overwriting the container image or revision labels deployed by GitHub Actions
   lifecycle {
     ignore_changes = [
-      # template[0].containers[0].image,
+      template[0].containers[0].image,
+      template[0].revision,
       template[0].labels,
       client,
       client_version
